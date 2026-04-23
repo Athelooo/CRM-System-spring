@@ -1,0 +1,34 @@
+<!DOCTYPE beans PUBLIC "-//SPRING//DTD BEAN//EN"
+        "http://www.springframework.org/dtd/spring-beans-2.0.dtd">
+
+<beans>
+
+    <bean id="dataSource"
+          class="org.apache.commons.dbcp2.BasicDataSource"
+          destroy-method="close">
+        <property name="driverClassName" value="org.hsqldb.jdbcDriver"/>
+        <property name="url" value="jdbc:hsqldb:mem:crmdb"/>
+        <property name="username" value="sa"/>
+        <property name="password" value=""/>
+    </bean>
+
+    <bean id="customerDao"
+          class="se.yrgo.dataaccess.CustomerDaoJdbcTemplateImpl">
+        <constructor-arg ref="dataSource"/>
+    </bean>
+
+    <bean id="customerManagement"
+          class="se.yrgo.services.customers.CustomerManagementServiceProductionImpl">
+        <constructor-arg ref="customerDao"/>
+    </bean>
+
+    <bean id="diaryService"
+          class="se.yrgo.services.diary.DiaryManagementServiceMockImpl" />
+
+    <bean id="callHandlingService"
+          class="se.yrgo.services.CallHandlingServiceImpl">
+        <constructor-arg ref="customerManagement" />
+        <constructor-arg ref="diaryService" />
+    </bean>
+
+</beans>
