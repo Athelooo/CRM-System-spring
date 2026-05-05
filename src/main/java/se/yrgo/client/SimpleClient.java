@@ -4,7 +4,6 @@ import java.util.List;
 
 import org.springframework.context.support.ClassPathXmlApplicationContext;
 
-import se.yrgo.dataaccess.CustomerDaoJdbcTemplateImpl;
 import se.yrgo.domain.Customer;
 import se.yrgo.services.CallHandlingService;
 import se.yrgo.services.customers.CustomerManagementService;
@@ -15,11 +14,6 @@ public class SimpleClient {
 
         ClassPathXmlApplicationContext container =
                 new ClassPathXmlApplicationContext("application.xml");
-
-        CustomerDaoJdbcTemplateImpl customerDao =
-                container.getBean("customerDao", CustomerDaoJdbcTemplateImpl.class);
-
-        customerDao.createTables();
 
         CustomerManagementService customerManagement =
                 container.getBean("customerManagement", CustomerManagementService.class);
