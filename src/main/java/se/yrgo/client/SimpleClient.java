@@ -13,13 +13,13 @@ public class SimpleClient {
     public static void main(String[] args) {
 
         ClassPathXmlApplicationContext container =
-                new ClassPathXmlApplicationContext("application.xml");
+                new ClassPathXmlApplicationContext("application-annotation.xml");
 
         CustomerManagementService customerManagement =
-                container.getBean("customerManagement", CustomerManagementService.class);
+                container.getBean("customerManagementServiceProductionImpl", CustomerManagementService.class);
 
         CallHandlingService callHandlingService =
-                container.getBean("callHandlingService", CallHandlingService.class);
+                container.getBean("callHandlingServiceImpl", CallHandlingService.class);
 
         customerManagement.newCustomer(new Customer("OB74", "Fargo Ltd", "some notes"));
         customerManagement.newCustomer(new Customer("NV10", "North Ltd", "some other notes"));
