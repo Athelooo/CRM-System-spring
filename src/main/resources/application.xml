@@ -38,8 +38,8 @@
     </bean>
 
     <bean id="customerDao"
-          class="se.yrgo.dataaccess.CustomerDaoJdbcTemplateImpl"
-          init-method="createTables">
+          class="se.yrgo.dataaccess.CustomerDaoJdbcTemplateImpl">
+
         <constructor-arg ref="jdbcTemplate"/>
     </bean>
 
