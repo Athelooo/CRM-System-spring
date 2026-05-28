@@ -19,6 +19,7 @@ public class CustomerDaoJdbcTemplateImpl implements CustomerDao {
     @Autowired
     public CustomerDaoJdbcTemplateImpl(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
+        createTables();
     }
 
     @Override
@@ -33,10 +34,13 @@ public class CustomerDaoJdbcTemplateImpl implements CustomerDao {
     @Override
     public Customer getById(String customerId) throws RecordNotFoundException {
         String sql = "select * from customer where customer_id = ?";
-        List<Customer> customers = jdbcTemplate.query(sql, new CustomerMapper(), customerId);
+        List<Customer> customers =
+                jdbcTemplate.query(sql, new CustomerMapper(), customerId);
+
         if (customers.isEmpty()) {
             throw new RecordNotFoundException();
         }
+
         return customers.get(0);
     }
 
@@ -49,10 +53,12 @@ public class CustomerDaoJdbcTemplateImpl implements CustomerDao {
     @Override
     public void update(Customer customerToUpdate) throws RecordNotFoundException {
         String sql = "update customer set company_name = ?, notes = ? where customer_id = ?";
+
         int rowsUpdated = jdbcTemplate.update(sql,
                 customerToUpdate.getCompanyName(),
                 customerToUpdate.getNotes(),
                 customerToUpdate.getCustomerId());
+
         if (rowsUpdated == 0) {
             throw new RecordNotFoundException();
         }
@@ -61,7 +67,9 @@ public class CustomerDaoJdbcTemplateImpl implements CustomerDao {
     @Override
     public void delete(Customer oldCustomer) throws RecordNotFoundException {
         String sql = "delete from customer where customer_id = ?";
+
         int rowsDeleted = jdbcTemplate.update(sql, oldCustomer.getCustomerId());
+
         if (rowsDeleted == 0) {
             throw new RecordNotFoundException();
         }
@@ -74,18 +82,27 @@ public class CustomerDaoJdbcTemplateImpl implements CustomerDao {
     }
 
     @Override
-    public Customer getFullCustomerDetail(String customerId) throws RecordNotFoundException {
+    public Customer getFullCustomerDetail(String customerId)
+            throws RecordNotFoundException {
+
         Customer customer = getById(customerId);
+
         String sql = "select * from customer_call where customer_id = ?";
         List<Call> calls = jdbcTemplate.query(sql, new CallMapper(), customerId);
+
         customer.setCalls(calls);
+
         return customer;
     }
 
     @Override
-    public void addCall(Call newCall, String customerId) throws RecordNotFoundException {
+    public void addCall(Call newCall, String customerId)
+            throws RecordNotFoundException {
+
         getById(customerId);
+
         String sql = "insert into customer_call values (?, ?, ?)";
+
         jdbcTemplate.update(sql,
                 newCall.getTimeAndDate(),
                 newCall.getNotes(),
@@ -93,27 +110,32 @@ public class CustomerDaoJdbcTemplateImpl implements CustomerDao {
     }
 
     public void createTables() {
+        jdbcTemplate.execute("drop table customer_call if exists");
+        jdbcTemplate.execute("drop table customer if exists");
+
         jdbcTemplate.execute("create table customer (" +
                 "customer_id varchar(20) primary key, " +
                 "company_name varchar(100), " +
                 "notes varchar(255))");
+
         jdbcTemplate.execute("create table customer_call (" +
                 "time_and_date timestamp, " +
                 "notes varchar(255), " +
                 "customer_id varchar(20))");
     }
 
-    private static final class CustomerMapper implements RowMapper<Customer> {
+    private static class CustomerMapper implements RowMapper<Customer> {
         @Override
         public Customer mapRow(ResultSet rs, int rowNum) throws SQLException {
             String customerId = rs.getString("customer_id");
             String companyName = rs.getString("company_name");
             String notes = rs.getString("notes");
+
             return new Customer(customerId, companyName, notes);
         }
     }
 
-    private static final class CallMapper implements RowMapper<Call> {
+    private static class CallMapper implements RowMapper<Call> {
         @Override
         public Call mapRow(ResultSet rs, int rowNum) throws SQLException {
             Call call = new Call();
